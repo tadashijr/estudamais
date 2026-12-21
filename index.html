@@ -5,190 +5,237 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>EstudaMais — Resumo e Quiz com IA</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <!-- extratores de texto (carregados sob demanda pelo script no fim da página) -->
 <style>
-
-
+  /* Paleta corporativa: azul-marinho, azul institucional e cinzas frios */
   :root{
-    --purple:#8B5CF6; --pink:#F472B6; --green:#22C55E; --blue:#3B82F6;
-    --orange:#F97316; --red:#EF4444; --yellow:#FDE047; --teal:#14B8A6;
-    --ink:#3A3157; --muted:#6B6483; --line:#E5E1F5; --soft:#F1F0FB;
+    --navy:#002D4C; --deep:#003C7A; --primary:#0069A6; --primary-dark:#00507F; --accent:#0089C7;
+    --ink:#1F2D3A; --muted:#5B6B7A; --line:#D9E1E8; --soft:#F4F6F8; --hero:#EBF6FC;
+    --ok:#1E6B3A; --ok-bg:#E7F4EC; --err:#A12622; --err-bg:#FBEAEA; --warn:#7A5300; --warn-bg:#FFF6E0;
+    /* nomes antigos, mantidos para estilos que ainda os usam */
+    --purple:var(--primary); --green:var(--ok); --red:var(--err); --blue:var(--accent);
   }
   *{box-sizing:border-box;}
   body{
-    margin:0; font-family:'Poppins',sans-serif; color:var(--ink);
-    background:linear-gradient(180deg,#FEF3E2 0%,#EAF6FF 100%);
-    min-height:100vh; padding:18px 12px 60px;
+    margin:0; font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color:var(--ink);
+    background:#fff; min-height:100vh; -webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:680px; margin:0 auto;}
+  .wrap{max-width:760px; margin:0 auto; padding:28px 16px 56px;}
+  .inner{max-width:1120px; margin:0 auto; padding:0 24px;}
   .hidden{display:none !important;}
+  a{color:var(--primary);}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 
-  /* ---------- Cards base ---------- */
-  .card{background:#fff; border:3px solid var(--line); border-radius:22px; padding:18px 20px; margin-bottom:14px;}
-  .card.purple{border-color:#E8D9FF;} .card.green{border-color:#BBF7D0;}
-  .card.blue{border-color:#BFDBFE;}   .card.orange{border-color:#FED7AA;}
-  h1,h2,h3{font-family:'Baloo 2',sans-serif; margin:0;}
-  h1{font-size:28px; font-weight:800; color:var(--purple); text-shadow:2px 2px 0 #FBCFE8;}
-  h2{font-size:20px; font-weight:800; color:var(--purple);}
-  h3{font-size:16px; font-weight:700;}
+  /* ---------- Cabeçalho ---------- */
+  .brandbar{height:8px; background:linear-gradient(90deg,var(--accent) 0%,var(--deep) 100%);}
+  .site-header{background:#fff; border-bottom:1px solid var(--line);}
+  .site-header .inner{display:flex; align-items:center; justify-content:space-between; min-height:72px;}
+  .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy);}
+  .brand .mark{width:36px; height:36px; border-radius:4px; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; letter-spacing:-.02em;}
+  .brand .name{display:flex; flex-direction:column; line-height:1.1;}
+  .brand .name b{font-size:20px; font-weight:700; letter-spacing:-.01em;}
+  .brand .name small{font-size:11px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-top:3px; padding-left:8px; border-left:2px solid var(--navy);}
+  .site-header .tag{font-size:14px; font-weight:600; color:var(--primary); padding:6px 0; border-bottom:2px solid var(--primary);}
+
+  .hero{position:relative; overflow:hidden; background:var(--hero); border-bottom:1px solid var(--line);}
+  .hero .inner{position:relative; z-index:1; padding-top:36px; padding-bottom:40px;}
+  .hero::after{content:""; position:absolute; top:0; right:0; bottom:0; width:24%;
+    background:linear-gradient(135deg,var(--accent) 0%,var(--deep) 100%); clip-path:polygon(32% 0,100% 0,100% 100%,0 100%); opacity:.9;}
+  .crumbs{font-size:13px; color:var(--navy); margin-bottom:10px;}
+  .hero h1{font-size:38px; line-height:1.15; font-weight:600; color:var(--navy); margin:0 0 14px; letter-spacing:-.01em;}
+  .hero .sub{max-width:600px; font-size:16px; line-height:1.6; color:#33475B;}
+
+  /* ---------- Cards ---------- */
+  .card{background:#fff; border:1px solid var(--line); border-radius:6px; padding:24px 28px; margin-bottom:20px;}
+  .card.purple, .card.green, .card.blue, .card.orange{border-color:var(--line);}
+  h1,h2,h3{font-family:inherit; margin:0; color:var(--navy);}
+  h2{font-size:21px; font-weight:600; letter-spacing:-.005em;}
+  h3{font-size:16px; font-weight:600;}
   p{margin:0;}
-  .sub{font-size:13.5px; color:var(--muted);}
-  .pill{display:inline-block; font-size:11px; font-weight:700; padding:4px 12px; border-radius:999px; background:#FFF3B0; color:#B45309;}
-  .step-eyebrow{font-family:'Baloo 2',sans-serif; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+  .sub{font-size:14px; color:var(--muted);}
+  .pill{display:inline-block; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:3px; background:var(--soft); color:var(--muted); border:1px solid var(--line);}
+  .step-eyebrow{font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; color:var(--primary); margin-bottom:6px;}
 
-  label.field{display:block; font-size:12.5px; font-weight:600; margin:12px 0 5px;}
+  label.field{display:block; font-size:13px; font-weight:600; color:var(--navy); margin:16px 0 6px;}
   input[type=text], input[type=password], input[type=number], select, textarea{
-    width:100%; font-family:'Poppins',sans-serif; font-size:13.5px; color:var(--ink);
-    border:2px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff;
-    transition:border-color .15s;
+    width:100%; font-family:inherit; font-size:14px; color:var(--ink);
+    border:1px solid #C3CED8; border-radius:4px; padding:10px 12px; background:#fff;
+    transition:border-color .15s, box-shadow .15s;
   }
-  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--purple); box-shadow:0 0 0 3px #EDE9FE;}
-  textarea{min-height:190px; resize:vertical; line-height:1.5;}
-  .row{display:flex; gap:12px; flex-wrap:wrap;}
+  input:focus, select:focus, textarea:focus{outline:none; border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,105,166,.18);}
+  textarea{min-height:190px; resize:vertical; line-height:1.55;}
+  .row{display:flex; gap:16px; flex-wrap:wrap;}
   .row > *{flex:1; min-width:160px;}
-  .help{font-size:11px; color:#9C94B8; margin-top:4px; line-height:1.5;}
-  .help a{color:var(--purple); font-weight:600; text-decoration:underline; text-underline-offset:2px;}
-  .help a:hover{color:var(--pink);}
+  .help{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.5;}
+  .help a{color:var(--primary); font-weight:600; text-decoration:underline; text-underline-offset:2px;}
+  .help a:hover{color:var(--primary-dark);}
 
-  /* ---------- Buttons ---------- */
+  /* ---------- Botões ---------- */
   .btn{
-    display:block; width:100%; max-width:320px; margin:18px auto 0;
-    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:17px;
-    padding:13px 18px; border:none; border-radius:16px; cursor:pointer; color:#fff;
-    box-shadow:0 5px 0 rgba(0,0,0,.12); transition:transform .1s, opacity .15s;
+    display:block; width:100%; max-width:320px; margin:22px auto 0;
+    font-family:inherit; font-weight:600; font-size:15px; letter-spacing:.01em;
+    padding:12px 20px; border:1px solid transparent; border-radius:4px; cursor:pointer; color:#fff;
+    background:var(--primary); transition:background-color .15s, border-color .15s, color .15s;
   }
-  .btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(0,0,0,.12);}
-  .btn:disabled{opacity:.55; cursor:not-allowed; transform:none;}
-  .btn.purple{background:var(--purple);} .btn.orange{background:var(--orange);}
-  .btn.green{background:var(--green);}   .btn.ghost{background:#fff; color:var(--purple); border:2px solid var(--purple); box-shadow:none;}
-  .btn.sm{font-size:14px; padding:9px 14px; max-width:none; width:auto; margin:0;}
-  .btn:focus-visible{outline:3px solid var(--blue); outline-offset:2px;}
+  .btn:hover:not(:disabled){background:var(--primary-dark);}
+  .btn:disabled{opacity:.5; cursor:not-allowed;}
+  .btn.purple, .btn.orange, .btn.green{background:var(--primary);}
+  .btn.purple:hover:not(:disabled), .btn.orange:hover:not(:disabled), .btn.green:hover:not(:disabled){background:var(--primary-dark);}
+  .btn.ghost{background:#fff; color:var(--primary); border-color:var(--primary);}
+  .btn.ghost:hover:not(:disabled){background:var(--hero); color:var(--primary-dark);}
+  .btn.sm{font-size:13.5px; padding:8px 14px; max-width:none; width:auto; margin:0;}
+  .btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
 
   /* ---------- Login ---------- */
   #login-screen .card{text-align:center;}
-  .emoji-hero{font-size:36px;}
+  .emoji-hero{display:none;}
   .otp-form{max-width:320px; margin:16px auto 0; text-align:left;}
-  .code-input{font-family:'Baloo 2',sans-serif; font-size:30px; font-weight:800; letter-spacing:12px; text-align:center; padding:8px;}
-  .link-btn{background:none; border:none; color:var(--purple); font-family:'Poppins',sans-serif; font-weight:600; font-size:12.5px; cursor:pointer; text-decoration:underline; padding:0;}
+  .code-input{font-size:28px; font-weight:600; letter-spacing:12px; text-align:center; padding:8px;}
+  .link-btn{background:none; border:none; color:var(--primary); font-family:inherit; font-weight:600; font-size:13px; cursor:pointer; text-decoration:underline; padding:0;}
   .user-list{list-style:none; padding:0; margin:10px 0 0; display:flex; flex-direction:column; gap:6px;}
-  .user-list li{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--soft); border-radius:10px; padding:7px 12px; font-size:13px;}
-  .user-list li.admin{background:#FFF3B0;}
-  .user-list button{background:#fff; border:2px solid var(--line); border-radius:8px; padding:4px 10px; cursor:pointer; font-size:12px; font-family:'Poppins',sans-serif; color:#B91C1C;}
-  .auth-ok{margin-top:12px; font-size:12px; color:#15803D; background:#DCFCE7; padding:8px 12px; border-radius:10px; display:none;}
-  .auth-error{margin-top:12px; font-size:12px; color:#B91C1C; background:#FEE2E2; padding:8px 12px; border-radius:10px; display:none;}
+  .user-list li{display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--soft); border:1px solid var(--line); border-radius:4px; padding:8px 12px; font-size:13px;}
+  .user-list li.admin{background:var(--hero);}
+  .user-list button{background:#fff; border:1px solid var(--line); border-radius:4px; padding:4px 10px; cursor:pointer; font-size:12px; font-family:inherit; color:var(--err);}
+  .auth-ok{margin-top:12px; font-size:12.5px; color:var(--ok); background:var(--ok-bg); padding:8px 12px; border-radius:4px; display:none;}
+  .auth-error{margin-top:12px; font-size:12.5px; color:var(--err); background:var(--err-bg); padding:8px 12px; border-radius:4px; display:none;}
 
-  /* ---------- Topbar ---------- */
+  /* ---------- Barra do usuário ---------- */
   #topbar{
-    display:flex; align-items:center; gap:10px; background:#fff; border:3px solid #E8D9FF;
-    border-radius:16px; padding:8px 12px; margin-bottom:14px; font-size:12.5px;
+    display:flex; align-items:center; gap:10px; background:#fff; border:1px solid var(--line);
+    border-radius:6px; padding:8px 12px; margin-bottom:20px; font-size:13px;
   }
   #topbar img{width:32px; height:32px; border-radius:50%; background:var(--soft);}
   #topbar .who{flex:1; min-width:0;}
-  #topbar .who b{display:block; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  #topbar .who span{color:var(--muted); font-size:11px;}
-  #topbar button{font-family:'Baloo 2',sans-serif; font-weight:700; background:var(--soft); color:var(--purple); border:none; border-radius:10px; padding:7px 12px; cursor:pointer;}
+  #topbar .who b{display:block; font-size:13px; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  #topbar .who span{color:var(--muted); font-size:11.5px;}
+  #topbar button{font-family:inherit; font-weight:600; background:#fff; color:var(--primary); border:1px solid var(--primary); border-radius:4px; padding:6px 12px; cursor:pointer;}
 
-  /* ---------- Config IA ---------- */
-  #ai-config summary{cursor:pointer; font-family:'Baloo 2',sans-serif; font-weight:700; font-size:15px; color:var(--purple); list-style:none; display:flex; justify-content:space-between; align-items:center;}
+  /* ---------- Configuração da IA ---------- */
+  #ai-config{background:var(--soft);}
+  #ai-config summary{cursor:pointer; font-weight:600; font-size:15px; color:var(--navy); list-style:none; display:flex; justify-content:space-between; align-items:center;}
   #ai-config summary::-webkit-details-marker{display:none;}
-  .status-dot{width:10px; height:10px; border-radius:50%; background:#CBD5E1; display:inline-block; margin-right:6px;}
-  .status-dot.ok{background:var(--green);} .status-dot.err{background:var(--red);}
+  #ai-config summary .chev{color:var(--muted); transition:transform .15s;}
+  #ai-config:not([open]) summary .chev{transform:rotate(-90deg);}
+  .status-dot{width:9px; height:9px; border-radius:50%; background:#A9B6C2; display:inline-block; margin-right:8px; vertical-align:1px;}
+  .status-dot.ok{background:#2E8540;} .status-dot.err{background:#C0392B;}
 
-  /* ---------- Scoreboard ---------- */
+  /* ---------- Placar ---------- */
   #scoreboard{
-    position:sticky; top:10px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:10px;
-    background:#fff; border:3px solid var(--yellow); border-radius:16px; padding:10px 14px; margin-bottom:16px;
-    font-family:'Baloo 2',sans-serif; font-weight:700; font-size:14px; box-shadow:0 4px 10px rgba(0,0,0,.06);
+    position:sticky; top:10px; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:12px;
+    background:#fff; border:1px solid var(--line); border-top:3px solid var(--primary); border-radius:6px; padding:10px 16px; margin-bottom:20px;
+    font-weight:600; font-size:14px; box-shadow:0 2px 8px rgba(0,45,76,.08);
   }
-  #scoreboard span{color:var(--purple); white-space:nowrap;}
-  #progress-track{flex:1; height:10px; background:var(--soft); border-radius:6px; overflow:hidden;}
-  #progress-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--green),var(--blue)); transition:width .3s;}
-  #progress-text{font-size:11px; color:var(--muted); font-weight:600; white-space:nowrap;}
+  #scoreboard span{color:var(--navy); white-space:nowrap;}
+  #progress-track{flex:1; height:6px; background:#E3E9EE; border-radius:3px; overflow:hidden;}
+  #progress-fill{height:100%; width:0%; background:var(--primary); transition:width .3s;}
+  #progress-text{font-size:12px; color:var(--muted) !important; font-weight:500;}
 
   /* ---------- Resumo ---------- */
-  #summary-body{font-size:13.5px; line-height:1.55; margin-top:10px;}
-  #summary-body ul{padding-left:20px; margin:6px 0;}
-  #summary-body li{margin-bottom:5px;}
-  #summary-body p{margin:6px 0;}
-  #summary-body strong{color:var(--purple);}
+  #summary-body{font-size:14.5px; line-height:1.65; margin-top:12px;}
+  #summary-body ul{padding-left:20px; margin:8px 0;}
+  #summary-body li{margin-bottom:6px;}
+  #summary-body li::marker{color:var(--primary);}
+  #summary-body p{margin:8px 0;}
+  #summary-body strong{color:var(--navy);}
 
   /* ---------- Quiz ---------- */
-  .round-title{display:flex; align-items:center; gap:10px; margin:22px 0 12px;}
+  .round-title{display:flex; align-items:center; gap:12px; margin:28px 0 14px; padding-bottom:10px; border-bottom:1px solid var(--line);}
   .round-title h2{flex:1;}
-  .question{background:#fff; border:3px solid var(--c); border-radius:20px; padding:16px 18px; margin-bottom:16px;}
-  .qhead{display:flex; align-items:flex-start; gap:10px; margin-bottom:10px;}
-  .qnum{background:var(--c); color:#fff; font-family:'Baloo 2',sans-serif; font-weight:700; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;}
-  .qtext{font-size:14.5px; font-weight:600; line-height:1.35; flex:1;}
-  .level-pill{font-size:9.5px; font-weight:700; padding:3px 9px; border-radius:999px; color:#fff; background:var(--c); flex-shrink:0; white-space:nowrap; text-transform:uppercase;}
+  .question{background:#fff; border:1px solid var(--line); border-left:4px solid var(--c); border-radius:6px; padding:18px 20px; margin-bottom:16px;}
+  .qhead{display:flex; align-items:flex-start; gap:12px; margin-bottom:12px;}
+  .qnum{background:var(--navy); color:#fff; font-weight:600; width:28px; height:28px; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0;}
+  .qtext{font-size:15px; font-weight:600; color:var(--navy); line-height:1.4; flex:1;}
+  .level-pill{font-size:10.5px; font-weight:600; letter-spacing:.04em; padding:3px 8px; border-radius:3px; color:var(--muted); background:var(--soft); border:1px solid var(--line); flex-shrink:0; white-space:nowrap; text-transform:uppercase;}
   .options{display:flex; flex-direction:column; gap:8px;}
-  .opt{display:flex; align-items:center; gap:10px; border:2px solid var(--line); border-radius:12px; padding:9px 12px; cursor:pointer; font-size:13px; transition:all .15s;}
-  .opt:hover{border-color:var(--c); background:#FAFAFF;}
-  .opt input{accent-color:var(--c); width:16px; height:16px; flex-shrink:0;}
-  .opt.correct{background:#DCFCE7; border-color:var(--green); font-weight:600;}
-  .opt.wrong{background:#FEE2E2; border-color:var(--red); font-weight:600;}
+  .opt{display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:4px; padding:10px 12px; cursor:pointer; font-size:14px; transition:border-color .15s, background-color .15s;}
+  .opt:hover{border-color:var(--primary); background:#F7FAFC;}
+  .opt:focus-within{border-color:var(--primary); box-shadow:0 0 0 3px rgba(0,105,166,.18);}
+  .opt input{accent-color:var(--primary); width:16px; height:16px; flex-shrink:0;}
+  .opt.correct{background:var(--ok-bg); border-color:#5FA37A; font-weight:600;}
+  .opt.wrong{background:var(--err-bg); border-color:#D57A76; font-weight:600;}
   .opt.locked{cursor:default;}
-  .fb{margin-top:8px; font-size:12.5px; border-radius:10px; padding:8px 10px; display:none; line-height:1.45;}
+  .fb{margin-top:10px; font-size:13px; border-radius:4px; padding:10px 12px; display:none; line-height:1.5; border-left:3px solid;}
   .fb.show{display:block;}
-  .fb.right{background:#DCFCE7; color:#15803D;}
-  .fb.miss{background:#FEE2E2; color:#B91C1C;}
-  .fb .why{display:block; margin-top:5px; font-weight:400; color:var(--ink);}
-  .fb .why b{color:var(--purple);}
+  .fb.right{background:var(--ok-bg); color:var(--ok); border-color:var(--ok);}
+  .fb.miss{background:var(--err-bg); color:var(--err); border-color:var(--err);}
+  .fb .why{display:block; margin-top:6px; font-weight:400; color:var(--ink);}
+  .fb .why b{color:var(--navy);}
 
-  .result-banner{margin-top:20px; text-align:center; background:#fff; border:3px solid var(--green); border-radius:20px; padding:20px;}
-  .result-banner.retry{border-color:var(--orange);}
-  .result-banner .big{font-family:'Baloo 2',sans-serif; font-size:24px; font-weight:800; color:var(--purple);}
-  .result-banner .msg{font-size:13.5px; margin-top:6px;}
-  .result-banner .emojis{font-size:30px; margin-top:6px;}
-  .result-banner .breakdown{font-size:11.5px; margin-top:10px; color:var(--muted); line-height:1.6;}
+  .result-banner{margin-top:24px; text-align:center; background:#fff; border:1px solid var(--line); border-top:4px solid var(--ok); border-radius:6px; padding:24px;}
+  .result-banner.retry{border-top-color:var(--primary);}
+  .result-banner .big{font-size:24px; font-weight:600; color:var(--navy);}
+  .result-banner .msg{font-size:14px; margin-top:8px; line-height:1.55;}
+  .result-banner .emojis{display:none;}
+  .result-banner .breakdown{font-size:12.5px; margin-top:12px; color:var(--muted); line-height:1.6;}
 
-  /* ---------- Loading / erro ---------- */
-  .loader{display:flex; align-items:center; gap:12px; font-size:13px; font-weight:600; color:var(--muted); padding:14px 0;}
-  .spinner{width:22px; height:22px; border:3px solid var(--soft); border-top-color:var(--purple); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0;}
+  /* ---------- Carregando / erro ---------- */
+  .loader{display:flex; align-items:center; gap:12px; font-size:13.5px; font-weight:500; color:var(--muted); padding:14px 0;}
+  .spinner{width:20px; height:20px; border:2px solid #E3E9EE; border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; flex-shrink:0;}
   @keyframes spin{to{transform:rotate(360deg);}}
-  .error-box a{color:#B91C1C; font-weight:700; text-decoration:underline;}
-  .error-box{font-size:12.5px; color:#B91C1C; background:#FEE2E2; border-radius:12px; padding:10px 12px; margin-top:10px; line-height:1.45; white-space:pre-wrap;}
-  .warn-box{font-size:12px; color:#B45309; background:#FFF3B0; border-radius:12px; padding:8px 12px; margin:0 0 12px; line-height:1.45;}
-  .hint{font-size:11px; color:#9C94B8; text-align:center; margin-top:8px;}
+  .error-box a{color:var(--err); font-weight:600; text-decoration:underline;}
+  .error-box{font-size:13px; color:var(--err); background:var(--err-bg); border-left:3px solid var(--err); border-radius:4px; padding:10px 12px; margin-top:12px; line-height:1.5; white-space:pre-wrap;}
+  .warn-box{font-size:13px; color:var(--warn); background:var(--warn-bg); border-left:3px solid #C99A2E; border-radius:4px; padding:10px 12px; margin:0 0 14px; line-height:1.5;}
+  .hint{font-size:12px; color:var(--muted); text-align:center; margin-top:8px;}
+
   /* ---------- Filtro / anexos ---------- */
-  .btnrow{display:flex; gap:10px; align-items:stretch; margin-top:18px;}
+  .btnrow{display:flex; gap:10px; align-items:stretch; margin-top:22px;}
   .btnrow .btn{margin:0;}
   .btnrow .btn.purple{flex:1; max-width:none;}
-  .btnrow .btn.clear{flex:0 0 auto; width:auto; padding:13px 18px; background:#fff; color:var(--muted); border:2px solid var(--line); box-shadow:none; font-size:15px;}
-  .btnrow .btn.clear:hover:not(:disabled){border-color:var(--red); color:var(--red);}
-  .checkline{display:flex; align-items:center; gap:8px; margin-top:12px; font-size:13px; font-weight:600; cursor:pointer;}
-  .checkline input{width:17px; height:17px; accent-color:var(--purple); cursor:pointer;}
-  .tag-free{display:inline-block; font-size:9.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:#DCFCE7; color:#15803D; margin-left:6px;}
-  .dropzone{border:2px dashed var(--line); border-radius:14px; padding:16px; text-align:center; font-size:13px; color:var(--muted); cursor:pointer; transition:all .15s; margin-top:6px;}
-  .dropzone:hover, .dropzone.over{border-color:var(--purple); background:#FAFAFF; color:var(--purple);}
-  .dropzone b{display:block; font-family:'Baloo 2',sans-serif; font-size:15px; color:var(--purple); margin-bottom:2px;}
+  .btnrow .btn.clear{flex:0 0 auto; width:auto; padding:12px 18px; background:#fff; color:var(--muted); border:1px solid #C3CED8;}
+  .btnrow .btn.clear:hover:not(:disabled){background:#fff; border-color:var(--err); color:var(--err);}
+  .checkline{display:flex; align-items:center; gap:8px; margin-top:14px; font-size:13.5px; font-weight:500; cursor:pointer;}
+  .checkline input{width:16px; height:16px; accent-color:var(--primary); cursor:pointer;}
+  .tag-free{display:inline-block; font-size:10px; font-weight:600; padding:2px 6px; border-radius:3px; background:var(--ok-bg); color:var(--ok); margin-left:6px;}
+  .dropzone{border:1px dashed #A9B6C2; border-radius:4px; padding:18px; text-align:center; font-size:13px; color:var(--muted); cursor:pointer; transition:border-color .15s, background-color .15s; margin-top:6px; background:#FBFCFD;}
+  .dropzone:hover, .dropzone.over{border-color:var(--primary); background:var(--hero); color:var(--navy);}
+  .dropzone b{display:block; font-size:14px; font-weight:600; color:var(--primary); margin-bottom:3px;}
   .filelist{list-style:none; padding:0; margin:10px 0 0; display:flex; flex-direction:column; gap:6px;}
-  .filerow{display:flex; align-items:center; gap:10px; background:var(--soft); border-radius:10px; padding:8px 10px; font-size:12.5px;}
-  .filerow .ficon{font-size:18px; flex-shrink:0;}
+  .filerow{display:flex; align-items:center; gap:10px; background:var(--soft); border:1px solid var(--line); border-radius:4px; padding:8px 10px; font-size:13px;}
+  .filerow .ficon{flex-shrink:0; width:36px; text-align:center; font-size:10px; font-weight:700; letter-spacing:.04em; color:var(--navy); border:1px solid var(--navy); border-radius:3px; padding:3px 0; background:#fff;}
   .filerow .fmeta{flex:1; min-width:0;}
-  .filerow .fname{display:block; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .filerow .fstat{display:block; font-size:11px; color:var(--muted);}
-  .filerow .fstat.ok{color:#15803D;} .filerow .fstat.err{color:#B91C1C;} .filerow .fstat.busy{color:var(--purple);}
-  .filerow .fthumb{width:34px; height:34px; border-radius:8px; object-fit:cover; flex-shrink:0;}
-  .filerow button{background:#fff; border:2px solid var(--line); border-radius:8px; width:26px; height:26px; cursor:pointer; color:#B91C1C; font-size:13px; line-height:1; padding:0; flex-shrink:0;}
+  .filerow .fname{display:block; font-weight:600; color:var(--navy); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .filerow .fstat{display:block; font-size:11.5px; color:var(--muted);}
+  .filerow .fstat.ok{color:var(--ok);} .filerow .fstat.err{color:var(--err);} .filerow .fstat.busy{color:var(--primary);}
+  .filerow .fthumb{width:36px; height:36px; border-radius:3px; object-fit:cover; flex-shrink:0;}
+  .filerow button{background:#fff; border:1px solid var(--line); border-radius:4px; width:26px; height:26px; cursor:pointer; color:var(--err); font-size:13px; line-height:1; padding:0; flex-shrink:0;}
+
+  /* ---------- Rodapé ---------- */
+  .site-footer{background:var(--navy); color:#C9D6E2; font-size:13px;}
+  .site-footer .inner{display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; padding-top:22px; padding-bottom:22px;}
+  .site-footer b{color:#fff; font-weight:600;}
+
+  @media (max-width:640px){
+    .hero::after{display:none;}
+    .hero h1{font-size:30px;}
+    .card{padding:20px 18px;}
+    .site-header .tag{display:none;}
+  }
   @media (prefers-reduced-motion: reduce){ .spinner{animation:none;} #progress-fill{transition:none;} }
-
-
-  .hero{text-align:center;}
-  .hero h1{margin-bottom:6px;}
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <div class="card purple hero">
-    <div class="emoji-hero">📚🧠🏆</div>
-    <h1>ESTUDAMAIS</h1>
+<div class="brandbar" aria-hidden="true"></div>
+<header class="site-header">
+  <div class="inner">
+    <a class="brand" href="./" aria-label="EstudaMais, página inicial">
+      <span class="mark" aria-hidden="true">E+</span>
+      <span class="name"><b>EstudaMais</b><small>Estudo com IA</small></span>
+    </a>
+    <span class="tag">Resumo e quiz</span>
+  </div>
+</header>
+<section class="hero">
+  <div class="inner">
+    <nav class="crumbs" aria-label="Você está em">Estudos » <strong>Resumo e quiz</strong></nav>
+    <h1>EstudaMais</h1>
     <p class="sub">Cole o conteúdo, receba um resumo e teste o que aprendeu com um quiz. Errou? A IA cria novas perguntas até você dominar o assunto.</p>
   </div>
+</section>
+<main class="wrap">
 
   <details class="card purple" id="ai-config" open>
-    <summary><span><span class="status-dot" id="api-status"></span>⚙️ Configuração da IA</span><span>▾</span></summary>
+    <summary><span><span class="status-dot" id="api-status"></span>Configuração da IA</span><span class="chev" aria-hidden="true">▾</span></summary>
 
     <div id="key-wrap">
       <label class="field" for="api-key">Chave da API OpenRouter</label>
@@ -217,12 +264,12 @@
 
     <label class="field">Ou envie arquivos com o conteúdo</label>
     <div class="dropzone" id="dropzone">
-      <b>📎 Anexar arquivos</b>
+      <b>Anexar arquivos</b>
       PDF · Word · PowerPoint · Excel · imagens · txt — clique, arraste ou cole (Ctrl+V)
     </div>
     <input type="file" id="file-input" accept=".pdf,.docx,.doc,.pptx,.xlsx,.xls,.csv,.txt,.md,image/*" multiple hidden>
     <ul class="filelist" id="filelist"></ul>
-    <button class="btn sm ghost hidden" id="ocr-btn" type="button" style="margin-top:10px;">📄 Extrair texto dos arquivos</button>
+    <button class="btn sm ghost hidden" id="ocr-btn" type="button" style="margin-top:10px;">Extrair texto dos arquivos</button>
     <div class="loader hidden" id="ocr-loader"><div class="spinner"></div><span id="ocr-loader-text">Processando...</span></div>
     <div class="help" id="ocr-status"></div>
     <div class="row">
@@ -241,8 +288,8 @@
       </div>
     </div>
     <div class="btnrow">
-      <button class="btn purple" id="start-btn" type="button">🚀 Gerar resumo e quiz</button>
-      <button class="btn clear" id="clear-btn" type="button" title="Limpar conteúdo, anexos e quiz">🧹 Limpar</button>
+      <button class="btn purple" id="start-btn" type="button">Gerar resumo e quiz</button>
+      <button class="btn clear" id="clear-btn" type="button" title="Limpar conteúdo, anexos e quiz">Limpar</button>
     </div>
     <div class="error-box hidden" id="input-error"></div>
   </div>
@@ -250,16 +297,16 @@
   <!-- ---------- RESUMO ---------- -->
   <div class="card green hidden" id="summary-stage">
     <div class="step-eyebrow">Passo 2 · Resumo</div>
-    <h2>📖 Pontos principais</h2>
+    <h2>Pontos principais</h2>
     <div class="loader hidden" id="summary-loader"><div class="spinner"></div><span>Lendo o conteúdo e montando o resumo...</span></div>
     <div id="summary-body"></div>
-    <button class="btn green hidden" id="go-quiz-btn" type="button">✅ Entendi, quero o quiz</button>
+    <button class="btn green hidden" id="go-quiz-btn" type="button">Entendi, quero o quiz</button>
   </div>
 
   <!-- ---------- QUIZ ---------- -->
   <div id="quiz-stage" class="hidden">
     <div id="scoreboard">
-      <span id="score-text">0 / 0 ✔️</span>
+      <span id="score-text">0 / 0 acertos</span>
       <div id="progress-track"><div id="progress-fill"></div></div>
       <span id="progress-text">0 de 0</span>
     </div>
@@ -268,8 +315,14 @@
     <div class="error-box hidden" id="quiz-error"></div>
   </div>
 
-  <button class="btn orange hidden" id="restart-btn" type="button">🔁 Estudar outro conteúdo</button>
-</div>
+  <button class="btn orange hidden" id="restart-btn" type="button">Estudar outro conteúdo</button>
+</main>
+<footer class="site-footer">
+  <div class="inner">
+    <span><b>EstudaMais</b> · Resumo e quiz gerados por IA</span>
+    <span>Sua chave da API fica só neste navegador.</span>
+  </div>
+</footer>
 
 <script>
 const CONFIG = {
@@ -306,7 +359,7 @@ const CONFIG = {
 const S = { apiKey:"", model:CONFIG.DEFAULT_MODEL, models:[], onlyFree:true, files:[], text:"", level:"", summary:"", rounds:[], lastMode:"" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const COLORS = ["#22C55E","#0EA5E9","#8B5CF6","#EC4899","#F97316","#14B8A6","#F43F5E","#3B82F6"];
+const COLORS = ["#0069A6","#003C7A"];
 
 /* ===================== CHAVE E MODELOS ===================== */
 if (CONFIG.OPENROUTER_KEY) {
@@ -375,7 +428,7 @@ function renderModels(){
   const vis = filtered.filter(isVision).length;
   const strict = filtered.filter(m => typeof m !== "string" && (m.supported_parameters || []).includes("structured_outputs")).length;
   $('model-help').innerHTML = S.models.length
-    ? `${filtered.length} modelo(s)${S.onlyFree ? " gratuito(s)" : ""} · ${vis} leem imagem 🖼 · ${strict} aceitam schema estrito ⚙<br><span style="color:#9C94B8">⚙ = quiz sai no formato exato, sem depender do modelo obedecer o prompt.</span>`
+    ? `${filtered.length} modelo(s)${S.onlyFree ? " gratuito(s)" : ""} · ${vis} leem imagem 🖼 · ${strict} aceitam schema estrito ⚙<br><span style="color:var(--muted)">⚙ = quiz sai no formato exato, sem depender do modelo obedecer o prompt.</span>`
     : "Lista padrão. Informe a chave para carregar todos os modelos.";
 }
 
@@ -548,7 +601,7 @@ const KIND = f => {
   if (e === "txt" || e === "md") return "text";
   return null;
 };
-const ICON = { image:"🖼️", pdf:"📕", docx:"📘", pptx:"📙", xlsx:"📗", text:"📄" };
+const ICON = { image:"IMG", pdf:"PDF", docx:"DOC", pptx:"PPT", xlsx:"XLS", text:"TXT" };
 
 /* ---------- imagem: reduz e converte ---------- */
 function downscale(blob){
@@ -687,7 +740,7 @@ function renderFiles(){
   const ul = $('filelist'); ul.innerHTML = "";
   S.files.forEach((it, i) => {
     const li = document.createElement('li'); li.className = 'filerow';
-    li.innerHTML = (it.dataUrl ? `<img class="fthumb" src="${it.dataUrl}" alt="">` : `<span class="ficon">${ICON[it.kind] || "📄"}</span>`)
+    li.innerHTML = (it.dataUrl ? `<img class="fthumb" src="${it.dataUrl}" alt="">` : `<span class="ficon">${ICON[it.kind] || "TXT"}</span>`)
       + `<span class="fmeta"><span class="fname">${esc(it.name)}</span><span class="fstat ${it.state}">${esc(it.status)}</span></span>`
       + `<button type="button" title="Remover">×</button>`;
     li.querySelector('button').onclick = () => { S.files.splice(i, 1); renderFiles(); };
@@ -757,14 +810,14 @@ $('ocr-btn').addEventListener('click', async () => {
   $('ocr-btn').disabled = false;
 
   if (!parts.length) {
-    $('ocr-status').style.color = "#B91C1C";
+    $('ocr-status').style.color = "var(--err)";
     $('ocr-status').textContent = "Nenhum texto extraído. Veja o motivo em cada arquivo acima.";
     return;
   }
   const ta = $('study-text');
   ta.value = (ta.value.trim() ? ta.value.trim() + "\n\n" : "") + parts.join("\n\n");
   ta.scrollTop = ta.scrollHeight;
-  $('ocr-status').style.color = "#15803D";
+  $('ocr-status').style.color = "var(--ok)";
   $('ocr-status').textContent = `${parts.length} arquivo(s) processado(s). Revise o texto acima antes de gerar o quiz.`;
   updateClearBtn();
 });
@@ -1092,12 +1145,12 @@ function renderRound(ri){
   const wrap = document.createElement('div'); wrap.id = `round-${ri}`;
   wrap.innerHTML = `
     <div class="round-title">
-      <h2>${ri === 0 ? "🎯 Quiz" : `🔁 Rodada ${ri+1} · reforço`}</h2>
+      <h2>${ri === 0 ? "Quiz" : `Rodada ${ri+1} · reforço`}</h2>
       <span class="pill">${round.questions.length} pergunta(s)${round.mode ? " · " + round.mode : ""}</span>
     </div>
     ${partial ? `<div class="warn-box">O modelo devolveu ${round.questions.length} de ${round.requested} perguntas válidas. Para o número completo, reduza a quantidade ou troque de modelo.</div>` : ""}
     <form id="form-${ri}" onsubmit="return false;"></form>
-    <button class="btn purple" id="check-${ri}" type="button">✅ Corrigir minhas respostas</button>
+    <button class="btn purple" id="check-${ri}" type="button">Corrigir minhas respostas</button>
     <div id="result-${ri}"></div>`;
   $('rounds').appendChild(wrap);
   const form = wrap.querySelector('form');
@@ -1131,7 +1184,7 @@ function updateProgress(ri){
   const done = round.questions.filter((_, qi) => form.querySelector(`input[name="r${ri}q${qi}"]:checked`)).length;
   $('progress-fill').style.width = (done/total*100) + '%';
   $('progress-text').textContent = `${done} de ${total}`;
-  $('score-text').textContent = `${ri === 0 ? "Quiz" : "Rodada " + (ri+1)} · 0 / ${total} ✔️`;
+  $('score-text').textContent = `${ri === 0 ? "Quiz" : "Rodada " + (ri+1)} · 0 / ${total} acertos`;
 }
 
 async function correctRound(ri){
@@ -1151,18 +1204,18 @@ async function correctRound(ri){
     const why = item.explanation ? `<span class="why"><b>Por quê:</b> ${esc(item.explanation)}</span>` : "";
     if (chosen === item.correct) {
       score++; opts[chosen].classList.add('correct');
-      fb.innerHTML = `🎉 Isso mesmo!${why}`; fb.className = 'fb show right';
+      fb.innerHTML = `<b>Correto.</b>${why}`; fb.className = 'fb show right';
     } else {
       if (chosen !== null) opts[chosen].classList.add('wrong');
       opts[item.correct].classList.add('correct');
-      fb.innerHTML = `${chosen === null ? "🤔 Você não respondeu." : "❌ Quase!"} A resposta certa é: <b>${esc(item.options[item.correct])}</b>${why}`;
+      fb.innerHTML = `<b>${chosen === null ? "Sem resposta." : "Incorreto."}</b> A resposta certa é: <b>${esc(item.options[item.correct])}</b>${why}`;
       fb.className = 'fb show miss';
       missed.push({ ...item, chosen: chosen === null ? null : item.options[chosen] });
     }
   });
 
   const total = round.questions.length;
-  $('score-text').textContent = `${ri === 0 ? "Quiz" : "Rodada " + (ri+1)} · ${score} / ${total} ✔️`;
+  $('score-text').textContent = `${ri === 0 ? "Quiz" : "Rodada " + (ri+1)} · ${score} / ${total} acertos`;
   $('progress-fill').style.width = '100%';
   $(`check-${ri}`).classList.add('hidden');
 
@@ -1170,9 +1223,8 @@ async function correctRound(ri){
   const pct = Math.round(score/total*100);
   if (missed.length === 0) {
     res.innerHTML = `<div class="result-banner">
-      <div class="big">100% de acerto! 🏆</div>
+      <div class="big">100% de acerto</div>
       <div class="msg">${ri === 0 ? "Você dominou o conteúdo de primeira." : `Você corrigiu tudo na rodada ${ri+1}. Conteúdo dominado!`}</div>
-      <div class="emojis">🌟🏆🌟</div>
       <div class="breakdown">Rodadas: ${S.rounds.length} · Perguntas respondidas no total: ${S.rounds.reduce((a,r)=>a+r.questions.length,0)}</div>
     </div>`;
     $('restart-btn').classList.remove('hidden');
@@ -1183,7 +1235,6 @@ async function correctRound(ri){
   res.innerHTML = `<div class="result-banner retry">
     <div class="big">${score} de ${total} (${pct}%)</div>
     <div class="msg">Você errou <b>${missed.length}</b> pergunta(s). Leia as explicações acima — em seguida vem ${missed.length} nova(s) pergunta(s) sobre esses mesmos conceitos, com outra abordagem.</div>
-    <div class="emojis">💪📖✨</div>
     <div class="breakdown">Conceitos a reforçar: ${esc(missed.map(m => m.concept).filter(Boolean).join(" · ") || "—")}</div>
   </div>`;
   res.scrollIntoView({ behavior:'smooth', block:'center' });
@@ -1210,7 +1261,7 @@ function resetAll(){
   $('study-text').value = "";
   renderFiles();
   $('ocr-status').textContent = "";
-  $('progress-fill').style.width = "0%"; $('progress-text').textContent = "0 de 0"; $('score-text').textContent = "0 / 0 ✔️";
+  $('progress-fill').style.width = "0%"; $('progress-text').textContent = "0 de 0"; $('score-text').textContent = "0 / 0 acertos";
   updateClearBtn();
   window.scrollTo({ top:0, behavior:'smooth' });
   $('study-text').focus();
