@@ -46,6 +46,28 @@
   .hero h1{font-size:38px; line-height:1.15; font-weight:600; color:var(--navy); margin:0 0 14px; letter-spacing:-.01em;}
   .hero .sub{max-width:600px; font-size:16px; line-height:1.6; color:#33475B;}
 
+  .topnav{display:flex; align-items:center; gap:24px;}
+  .topnav a{font-size:14px; font-weight:600; color:var(--navy); text-decoration:none; padding:6px 0; border-bottom:2px solid transparent;}
+  .topnav a:hover{color:var(--primary); border-bottom-color:var(--line);}
+  .topnav a.tag{color:var(--primary); border-bottom-color:var(--primary);}
+
+  /* ---------- Como funciona ---------- */
+  .how{background:#fff; border-bottom:1px solid var(--line);}
+  .how .inner{padding-top:32px; padding-bottom:32px;}
+  .how h2{font-size:24px; margin-bottom:8px;}
+  .how-lead{max-width:720px; font-size:15px; line-height:1.6; color:#33475B;}
+  .steps{list-style:none; margin:22px 0 0; padding:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px;}
+  .steps li{background:var(--soft); border:1px solid var(--line); border-top:3px solid var(--primary); border-radius:6px; padding:16px 18px; display:flex; flex-direction:column; gap:6px;}
+  .steps .n{width:28px; height:28px; border-radius:4px; background:var(--navy); color:#fff; font-weight:600; font-size:14px; display:flex; align-items:center; justify-content:center; margin-bottom:4px;}
+  .steps b{font-size:16px; font-weight:600; color:var(--navy);}
+  .steps li > span:last-child{font-size:13.5px; line-height:1.55; color:var(--ink);}
+  .how-note{margin-top:18px; font-size:13.5px; line-height:1.55; color:var(--ink); background:var(--hero); border-left:3px solid var(--accent); border-radius:4px; padding:12px 14px;}
+  .how-note b{color:var(--navy);}
+  html{scroll-behavior:smooth; scroll-padding-top:12px;}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} }
+  @media (max-width:900px){ .steps{grid-template-columns:repeat(2,minmax(0,1fr));} }
+  @media (max-width:520px){ .steps{grid-template-columns:minmax(0,1fr);} .topnav a:not(.tag){display:none;} }
+
   /* ---------- Cards ---------- */
   .card{background:#fff; border:1px solid var(--line); border-radius:6px; padding:24px 28px; margin-bottom:20px;}
   .card.purple, .card.green, .card.blue, .card.orange{border-color:var(--line);}
@@ -209,7 +231,7 @@
     .hero::after{display:none;}
     .hero h1{font-size:30px;}
     .card{padding:20px 18px;}
-    .site-header .tag{display:none;}
+    .site-header .tag{font-size:13px;}
   }
   @media (prefers-reduced-motion: reduce){ .spinner{animation:none;} #progress-fill{transition:none;} }
 </style>
@@ -222,7 +244,10 @@
       <span class="mark" aria-hidden="true">E+</span>
       <span class="name"><b>EstudaMais</b><small>Estudo com IA</small></span>
     </a>
-    <span class="tag">Resumo e quiz</span>
+    <nav class="topnav" aria-label="Seções">
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#input-stage" class="tag">Começar</a>
+    </nav>
   </div>
 </header>
 <section class="hero">
@@ -230,6 +255,19 @@
     <nav class="crumbs" aria-label="Você está em">Estudos » <strong>Resumo e quiz</strong></nav>
     <h1>EstudaMais</h1>
     <p class="sub">Cole o conteúdo, receba um resumo e teste o que aprendeu com um quiz. Errou? A IA cria novas perguntas até você dominar o assunto.</p>
+  </div>
+</section>
+<section class="how" id="como-funciona" aria-labelledby="how-title">
+  <div class="inner">
+    <h2 id="how-title">Como funciona</h2>
+    <p class="how-lead">O EstudaMais usa um modelo de inteligência artificial para ler o seu material, resumir os pontos principais e criar um quiz. Cada erro vira uma nova rodada de perguntas, até você acertar tudo.</p>
+    <ol class="steps">
+      <li><span class="n" aria-hidden="true">1</span><b>Conteúdo</b><span>Cole o texto ou anexe PDF, Word, PowerPoint, Excel, imagens ou txt. Escolha quantas perguntas quer e o nível.</span></li>
+      <li><span class="n" aria-hidden="true">2</span><b>Resumo</b><span>A IA lê o material e destaca os pontos principais. Leia com calma antes de seguir.</span></li>
+      <li><span class="n" aria-hidden="true">3</span><b>Quiz</b><span>Responda as perguntas e clique em corrigir. Cada resposta vem com a explicação do porquê.</span></li>
+      <li><span class="n" aria-hidden="true">4</span><b>Reforço</b><span>Errou alguma? A IA cria novas perguntas sobre os mesmos conceitos, com outra abordagem, até você chegar a 100%.</span></li>
+    </ol>
+    <p class="how-note"><b>Antes de começar:</b> abra a Configuração da IA, cole sua chave gratuita do OpenRouter e escolha o modelo. A chave fica só neste navegador. Textos e documentos são lidos aqui mesmo; só imagens e PDFs escaneados vão para a IA.</p>
   </div>
 </section>
 <main class="wrap">
